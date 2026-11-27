@@ -2,9 +2,49 @@ package karate.usuarios;
 
 import com.intuit.karate.junit5.Karate;
 
+import com.intuit.karate.Results;
+import com.intuit.karate.Runner;
+import net.masterthought.cucumber.Configuration;
+import net.masterthought.cucumber.ReportBuilder;
+import org.apache.commons.io.FileUtils;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.util.*;
+
+
 class UsuariosRunner {
-    @Karate.Test
-    Karate consultarUsuario() {
-        return Karate.run("classpath:features/usuarios.feature");
+      @Test
+    void runAll() {
+        Results results = Runner.path("classpath:features")
+                .outputCucumberJson(true)
+                .parallel(1);
+
+        generateReport(results.getReportDir());
+
+        Assertions.assertEquals(0, results.getFailCount(), results.getErrorMessages());
+    }
+
+    static void generateReport(String karateOutputPath) {
+        Collection<File> jsonFiles = FileUtils.listFiles(
+                new File(karateOutputPath),
+                new String[]{"json"},
+                true
+        );
+
+        List<String> jsonPaths = new ArrayList<>();
+        jsonFiles.forEach(file -> jsonPaths.add(file.getAbsolutePath()));
+
+        Configuration config = new Configuration(
+                new File("build"),
+                "Karate Tests"
+        );
+
+        config.addClassifications("Framework", "Karate");
+        config.addClassifications("Type", "API");
+
+        ReportBuilder reportBuilder = new ReportBuilder(jsonPaths, config);
+        reportBuilder.generateReports();
     }
 }

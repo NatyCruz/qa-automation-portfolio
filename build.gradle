@@ -1,4 +1,3 @@
-
 plugins {
     id 'java'
 }
@@ -19,8 +18,24 @@ java {
 dependencies {
     // Framework de automatización API
     testImplementation 'io.karatelabs:karate-junit5:1.5.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    //Cucumber
+    testImplementation 'net.masterthought:cucumber-reporting:5.7.0'
 }
 
+// Aqui especificamos la ruta de nuestros recursos
+sourceSets {
+    test {
+        resources {
+            srcDirs = ['src/test/resources', 'src/test/java']
+            exclude '**/*.java'
+        }
+    }
+}
+
+// Usamos la plataforma de Junit para los test.
 test {
     useJUnitPlatform()
+    // Podemos recibir propiedades del sistema, como tags, o variables
+    systemProperties System.getProperties()
 }
